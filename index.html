@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Portal Wireframe – Basic Layout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    /* --- Base --- */
+    :root {
+      --ink:#333; --muted:#666; --line:#ccc; --bg:#f7f7f7; --card:#fff; --blue:#1a73e8;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Arial, sans-serif; color: var(--ink); background: #fff; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* --- Frame --- */
+    .portal {
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto; /* header, content, footer */
+    }
+
+    /* --- Header --- */
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Left cluster: logo + company + Dashboard link inline */
+    .header-left {
+      display: inline-grid;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 36px; height: 36px;
+      border: 1px dashed #aaa;
+      display: grid; place-items: center;
+      font-size: 12px; background: #fafafa;
+    }
+    .company-name { font-weight: 700; white-space: nowrap; }
+    .divider {
+      width: 1px; height: 18px; background: var(--line);
+      margin: 0 8px;
+    }
+    .dash-link { font-size: 14px; } /* clickable, blue via <a> */
+
+    /* Right cluster: notifications, avatar, hamburger */
+    .header-right {
+      display: inline-grid;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Notification bell with badge + popover */
+    .notif {
+      position: relative;
+      width: 36px; height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: grid; place-items: center;
+      cursor: pointer;
+    }
+    .notif svg { width: 18px; height: 18px; }
+    .badge {
+      position: absolute; top: -6px; right: -6px;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      background: #e33; color: #fff; font-size: 11px; line-height: 18px;
+      border-radius: 9px; text-align: center; border: 2px solid #fff;
+    }
+    .notif-pop {
+      position: absolute; right: 0; top: calc(100% + 8px);
+      padding: 10px 12px; background: #fff; border: 1px solid var(--line);
+      border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      font-size: 13px; color: var(--muted);
+      white-space: nowrap;
+      display: none;
+      z-index: 20;
+    }
+    .notif.open + .notif-pop { display: block; }
+
+    /* Avatar placeholder */
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 1px solid var(--line);
+      display: inline-grid; place-items: center; background: #fff;
+    }
+    .avatar img { width: 100%; height: 100%; display: block; }
+
+    /* Hamburger (three horizontal dashes) and menu */
+    .hamburger { position: relative; }
+    .hamburger-btn {
+      width: 36px; height: 36px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      display: grid; place-items: center;
+      cursor: default;
+    }
+    .hamburger-btn svg { width: 18px; height: 18px; }
+    /* Keep menu open when hovering button OR menu (no disappearing gap) */
+    .hamburger:hover .menu,
+    .hamburger:focus-within .menu,
+    .hamburger.open .menu { display: grid; }
+
+    .menu {
+      display: none;
+      position: absolute; right: 0; top: 100%; /* sits flush, no gap */
+      margin-top: 8px; /* visual spacing while still within hover area via ::before bridge */
+      width: 720px; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 16px;
+      grid-template-columns: repeat(4, 1fr); gap: 16px;
+      z-index: 15;
+    }
+    /* Invisible hover bridge so cursor can travel down without closing */
+    .hamburger::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 12px;
+    }
+
+    .menu-col { display: grid; gap: 6px; }
+    .menu-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .menu a {
+      display: block; padding: 6px 8px; border: 1px dashed #bbb; border-radius: 4px; background: #fff; font-size: 14px;
+    }
+
+    /* --- Content --- */
+    main { padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .page-title { font-size: 22px; font-weight: 700; margin: 10px 0 12px; } /* Not clickable (black) */
+    .subhead { color: var(--muted); margin-bottom: 16px; }
+
+    .grid { display: grid; gap: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 14px; display: grid; gap: 8px;
+    }
+    .card-title { font-weight: 700; }
+    .link-list { display: grid; gap: 6px; }
+    .panel { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--card); }
+
+    /* --- Table (recent activity) --- */
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { border-bottom: 1px solid #e6e6e6; padding: 10px; text-align: left; font-size: 14px; }
+    .table th { color: var(--muted); font-weight: 600; }
+    .table td .muted { color: var(--muted); }
+
+    /* --- Footer --- */
+    footer { border-top: 1px solid var(--line); background: var(--bg); font-size: 12px; color: #555; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+    /* --- Responsive --- */
+    @media (max-width: 1024px) {
+      .menu { width: 560px; grid-template-columns: repeat(2, 1fr); }
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .menu { width: 92vw; }
+      .cards { grid-template-columns: 1fr; }
+      .header-left { grid-auto-flow: row; align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal">
+
+    <!-- HEADER -->
+    <header>
+      <!-- Left: logo + company + Dashboard link inline -->
+      <div class="header-left">
+        <div class="logo">[logo]</div>
+        <div class="company-name">[company name]</div>
+        <div class="divider" aria-hidden="true"></div>
+        <a class="dash-link" href="#dashboard">[Dashboard]</a>
+      </div>
+
+      <!-- Right: notification, avatar, hamburger -->
+      <div class="header-right">
+        <!-- Notification (badge + click popover note) -->
+        <button class="notif" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="notif-pop">
+          <span class="badge">[0]</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#666" aria-hidden="true">
+            <path d="M12 2a6 6 0 0 0-6 6v3.586l-.707.707A1 1 0 0 0 6 14h12a1 1 0 0 0 .707-1.707L18 11.586V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3Z"/>
+          </svg>
+        </button>
+        <div id="notif-pop" class="notif-pop">[no notifications for now.]</div>
+
+        <!-- Avatar -->
+        <a class="avatar" href="#account" title="[user avatar]">
+          <img alt="[placeholder person]" src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+              <rect width='64' height='64' fill='%23f5f5f5'/>
+              <circle cx='32' cy='24' r='12' fill='%23c9c9c9'/>
+              <path d='M8 58c0-10.5 10.3-19 24-19s24 8.5 24 19' fill='%23dcdcdc'/>
+              <circle cx='32' cy='24' r='11' fill='none' stroke='%23b5b5b5' stroke-width='2'/>
+            </svg>" />
+        </a>
+
+        <!-- Hamburger (three horizontal dashes) with Modules menu -->
+        <div class="hamburger" id="modules">
+          <button class="hamburger-btn" type="button" aria-label="[modules]" title="[modules]" aria-haspopup="true" aria-expanded="false">
+            <!-- three horizontal dashes -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 12" aria-hidden="true">
+              <rect x="2" y="1" width="14" height="2" fill="#666"/>
+              <rect x="2" y="5" width="14" height="2" fill="#666"/>
+              <rect x="2" y="9" width="14" height="2" fill="#666"/>
+            </svg>
+          </button>
+          <div class="menu" role="menu" aria-label="Modules">
+            <div class="menu-col">
+              <div class="menu-title">Business</div>
+              <a href="#orders">[orders]</a>
+              <a href="#quotes">[quotes]</a>
+              <a href="#invoices">[invoices]</a>
+              <a href="#payments">[payments]</a>
+              <a href="#subscriptions">[subscriptions]</a>
+            </div>
+            <div class="menu-col">
+              <div class="menu-title">Productivity</div>
+              <a href="#projects">[projects]</a>
+              <a href="#tasks">[tasks]</a>
+              <a href="#meetings">[meetings]</a>
+              <a href="#notes">[notes]</a>
+              <a href="#documents">[documents]</a>
+            </div>
+            <div class="menu-col">
+              <div class="menu-title">Content & Engagement</div>
+              <a href="#events">[events]</a>
+              <a href="#blogs">[blogs]</a>
+              <a href="#courses">[courses]</a>
+              <a href="#communications">[communications]</a>
+            </div>
+            <div class="menu-col">
+              <div class="menu-title">Admin</div>
+              <a href="#profile">[profile manager]</a>
+              <a href="#domains">[domains & sub-accounts]</a>
+              <a href="#settings">[settings]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main>
+      <div class="container">
+        <!-- Page title (not clickable) -->
+        <div class="page-title">[Dashboard]</div>
+        <div class="subhead">[Welcome message or short description for this workspace]</div>
+
+        <div class="grid">
+          <!-- Getting Started -->
+          <section class="panel">
+            <div class="card-title">[Getting Started]</div>
+            <div class="link-list">
+              <a href="#profile">[Complete Company Profile]</a>
+              <a href="#domains">[Connect Domain]</a>
+              <a href="#settings">[Configure Roles & Permissions]</a>
+              <a href="#documents">[Add Brand Assets]</a>
+            </div>
+          </section>
+
+          <!-- Recent Activity -->
+          <section class="panel">
+            <div class="card-title">[Recent Activity]</div>
+            <table class="table" role="table" aria-label="Recent activity">
+              <thead>
+                <tr>
+                  <th>[type]</th>
+                  <th>[name]</th>
+                  <th>[id]</th>
+                  <th>[owner]</th>
+                  <th>[updated]</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Business -->
+                <tr><td>[order]</td><td><a href="#order-name">[order name]</a></td><td>[order id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[quote]</td><td><a href="#quote-name">[quote name]</a></td><td>[quote id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[invoice]</td><td><a href="#invoice-name">[invoice name]</a></td><td>[invoice id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[payment]</td><td><a href="#payment-name">[payment name]</a></td><td>[payment id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[subscription]</td><td><a href="#subscription-name">[subscription name]</a></td><td>[subscription id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+
+                <!-- Productivity -->
+                <tr><td>[project]</td><td><a href="#project-name">[project name]</a></td><td>[project id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[task]</td><td><a href="#task-name">[task name]</a></td><td>[task id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[meeting]</td><td><a href="#meeting-name">[meeting name]</a></td><td>[meeting id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[note]</td><td><a href="#note-name">[note name]</a></td><td>[note id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[document]</td><td><a href="#document-name">[document name]</a></td><td>[document id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+
+                <!-- Content & Engagement -->
+                <tr><td>[event]</td><td><a href="#event-name">[event name]</a></td><td>[event id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[blog]</td><td><a href="#blog-name">[blog name]</a></td><td>[blog id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[course]</td><td><a href="#course-name">[course name]</a></td><td>[course id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+                <tr><td>[communication]</td><td><a href="#communication-name">[communication name]</a></td><td>[communication id]</td><td><a href="#user">[firstname] [lastname]</a></td><td><span class="muted">[day of the week], [month] [date], [year] at [time]</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Quick Links / Productivity / Content & Engagement -->
+          <section class="cards" aria-labelledby="qlabel">
+            <div class="card">
+              <div class="card-title" id="qlabel">[Quick Links]</div>
+              <div class="link-list">
+                <a href="#orders">[Go to Orders]</a>
+                <a href="#quotes">[Create Quote]</a>
+                <a href="#invoices">[Create Invoice]</a>
+                <a href="#payments">[Record Payment]</a>
+                <a href="#subscriptions">[New Subscription]</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">[Productivity]</div>
+              <div class="link-list">
+                <a href="#projects">[Open Projects]</a>
+                <a href="#tasks">[My Tasks]</a>
+                <a href="#meetings">[Schedule Meeting]</a>
+                <a href="#notes">[New Note]</a>
+                <a href="#documents">[Upload Document]</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">[Content & Engagement]</div>
+              <div class="link-list">
+                <a href="#events">[Manage Events]</a>
+                <a href="#blogs">[Write Blog]</a>
+                <a href="#courses">[Build Course]</a>
+                <a href="#communications">[Send Communication]</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-inner">
+        © [year] [company name] •
+        <a href="#privacy">[privacy]</a> •
+        <a href="#terms">[terms]</a> •
+        <a href="#status">[system status]</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Minimal JS for interactions (notifications + menu click support) -->
+  <script>
+    // Notifications popover toggle
+    const notifBtn = document.querySelector('.notif');
+    const notifPop = document.getElementById('notif-pop');
+    document.addEventListener('click', (e) => {
+      const open = notifBtn.classList.contains('open');
+      if (notifBtn.contains(e.target)) {
+        notifBtn.classList.toggle('open');
+        notifBtn.setAttribute('aria-expanded', String(!open));
+      } else if (open && !notifPop.contains(e.target)) {
+        notifBtn.classList.remove('open');
+        notifBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Modules menu: keep hover behavior, but also allow click to open on touch
+    const hamburger = document.getElementById('modules');
+    const hamburgerBtn = hamburger.querySelector('.hamburger-btn');
+    document.addEventListener('click', (e) => {
+      const isInside = hamburger.contains(e.target);
+      if (hamburgerBtn.contains(e.target)) {
+        hamburger.classList.toggle('open');
+        hamburgerBtn.setAttribute('aria-expanded', hamburger.classList.contains('open'));
+      } else if (!isInside) {
+        hamburger.classList.remove('open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  </script>
+</body>
+</html>
